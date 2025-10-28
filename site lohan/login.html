@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Admin | Barbearia do Lohan</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #222;
+    color: #fff;
+    margin: 0;
+  }
+  header {
+    background-color: #333;
+    padding: 20px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    color: #f7c04a;
+  }
+  .container {
+    padding: 30px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 10px;
+    background-color: #f7c04a;
+    color: #000;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .btn:hover {
+    background-color: #ffdb6e;
+  }
+  .logout {
+    background-color: #e74c3c;
+    color: #fff;
+  }
+  .logout:hover {
+    background-color: #c0392b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Painel Admin - Barbearia do Lohan</h1>
+</header>
+
+<div class="container">
+  <p>Bem-vindo ao painel de administração! Aqui você pode gerenciar o conteúdo do site.</p>
+
+  <a href="#" class="btn">Editar Serviços</a>
+  <a href="#" class="btn">Adicionar Promoção</a>
+  <a href="#" class="btn">Ver Contatos</a>
+  <a href="#" class="btn logout" onclick="logout()">Sair</a>
+</div>
+
+<script>
+  // Verifica se o usuário está logado
+  if (sessionStorage.getItem("adminLogado") !== "true") {
+      alert("Acesso negado! Faça login primeiro.");
+      window.location.href = "login.html";
+  }
+
+  // Função para logout
+  function logout() {
+      sessionStorage.removeItem("adminLogado");
+      window.location.href = "login.html";
+  }
+</script>
+
+</body>
+</html>

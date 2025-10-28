@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamento | Barbearia do Lohan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body.agendamento-body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #222, #444);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: #111;
+      color: #f7c04a;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    }
+
+    .form-card, .auth-container {
+      background: #333;
+      padding: 2rem;
+      margin: 2rem auto;
+      border-radius: 15px;
+      max-width: 400px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+      color: #f7c04a;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: none;
+      margin-top: 0.3rem;
+    }
+
+    .btn-principal {
+      display: block;
+      width: 100%;
+      margin-top: 1.5rem;
+      background: #f7c04a;
+      color: #000;
+      border: none;
+      font-weight: bold;
+      padding: 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-principal:hover { background: #ffdb6e; }
+
+    .btn-voltar {
+      display: block;
+      text-align: center;
+      color: #f7c04a;
+      margin: 1.5rem auto;
+      text-decoration: none;
+    }
+
+    .confirmacao {
+      text-align: center;
+      background: #28a745;
+      color: white;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .auth-container h2 {
+      color: #f7c04a;
+    }
+
+    .switch-link {
+      color: #f7c04a;
+      cursor: pointer;
+      text-decoration: underline;
+      display: block;
+      margin-top: 10px;
+    }
+
+    /* Tabela de agendamentos */
+    .tabela-agendamentos {
+      max-width: 700px;
+      margin: 2rem auto;
+      background: #333;
+      padding: 1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .tabela-agendamentos table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .tabela-agendamentos th, .tabela-agendamentos td {
+      padding: 10px;
+      border-bottom: 1px solid #555;
+      text-align: center;
+    }
+
+    .tabela-agendamentos th {
+      color: #f7c04a;
+    }
+
+    .tabela-agendamentos td {
+      color: #fff;
+    }
+  </style>
+</head>
+<body class="agendamento-body">
+  <header>
+    <h1>Agende seu Horário 💈</h1>
+    <p>Faça login ou cadastre-se para continuar</p>
+  </header>
+
+  <!-- LOGIN / CADASTRO -->
+  <div id="auth-section" class="auth-container">
+    <h2 id="auth-title">Login</h2>
+    <input type="text" id="auth-nome" placeholder="Seu nome" required>
+    <input type="email" id="auth-email" placeholder="Seu e-mail" required>
+    <input type="password" id="auth-senha" placeholder="Sua senha" required>
+    <button id="auth-btn" class="btn-principal">Entrar</button>
+    <span id="switch-auth" class="switch-link">Não tem conta? Cadastre-se</span>
+  </div>
+
+  <!-- FORMULÁRIO DE AGENDAMENTO -->
+  <section id="agendamento-section" style="display:none;">
+    <form id="form-agendamento" class="form-card">
+      <label for="nome">👤 Nome:</label>
+      <input type="text" id="nome" readonly>
+
+      <div id="campo-servico">
+        <label for="servicoSelect">💇‍♂️ Serviço:</label>
+        <select id="servicoSelect" required>
+          <option value="">Selecione o serviço</option>
+          <option value="Corte">Corte - R$35</option>
+          <option value="Barba">Barba - R$15</option>
+          <option value="Cabelo + Barba">Cabelo + Barba - R$40</option>
+          <option value="Pezinho">Pezinho - R$15</option>
+          <option value="Luzes">Luzes - R$60</option>
+          <option value="Relaxamento">Relaxamento - R$60</option>
+          <option value="Nevou">Nevou - R$90</option>
+        </select>
+      </div>
+
+      <input type="text" id="servico" readonly style="display:none;">
+
+      <label for="barbeiro">✂️ Barbeiro:</label>
+      <select id="barbeiro" required>
+        <option value="">Selecione</option>
+        <option value="Lohan">Lohan</option>
+        <option value="Claudio">Claudio</option>
+      </select>
+
+      <label for="data">📅 Data:</label>
+      <input type="date" id="data" required>
+
+      <label for="horario">🕒 Horário:</label>
+      <select id="horario" required></select>
+
+      <button type="submit" class="btn-principal">Confirmar Agendamento</button>
+    </form>
+
+    <div id="confirmacao" class="confirmacao"></div>
+    <a href="index.html" class="btn-voltar">← Voltar à Página Inicial</a>
+
+    <!-- Tabela de agendamentos -->
+    <div class="tabela-agendamentos">
+      <h3 style="text-align:center;color:#f7c04a;">Agendamentos Existentes</h3>
+      <table id="tabelaAgendamentos">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Serviço</th>
+            <th>Barbeiro</th>
+            <th>Data</th>
+            <th>Horário</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    /* ====================== AUTENTICAÇÃO ====================== */
+    let modoCadastro = false;
+
+    const authTitle = document.getElementById("auth-title");
+    const authBtn = document.getElementById("auth-btn");
+    const switchAuth = document.getElementById("switch-auth");
+
+    switchAuth.addEventListener("click", () => {
+      modoCadastro = !modoCadastro;
+      authTitle.textContent = modoCadastro ? "Cadastro" : "Login";
+      authBtn.textContent = modoCadastro ? "Cadastrar" : "Entrar";
+      switchAuth.textContent = modoCadastro
+        ? "Já tem conta? Faça login"
+        : "Não tem conta? Cadastre-se";
+    });
+
+    authBtn.addEventListener("click", () => {
+      const nome = document.getElementById("auth-nome").value.trim();
+      const email = document.getElementById("auth-email").value.trim();
+      const senha = document.getElementById("auth-senha").value.trim();
+
+      if (!nome || !email || !senha) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+      if (modoCadastro) {
+        if (usuarios.some(u => u.email === email)) {
+          alert("E-mail já cadastrado!");
+          return;
+        }
+        usuarios.push({ nome, email, senha });
+        localStorage.setItem("usuarios", JSON.stringify(usuarios));
+        alert("Cadastro realizado com sucesso!");
+        modoCadastro = false;
+        authTitle.textContent = "Login";
+        authBtn.textContent = "Entrar";
+        switchAuth.textContent = "Não tem conta? Cadastre-se";
+      } else {
+        const user = usuarios.find(u => u.email === email && u.senha === senha);
+        if (!user) {
+          alert("E-mail ou senha incorretos!");
+          return;
+        }
+
+        localStorage.setItem("usuarioLogado", JSON.stringify(user));
+        document.getElementById("auth-section").style.display = "none";
+        document.getElementById("agendamento-section").style.display = "block";
+        document.getElementById("nome").value = user.nome;
+        atualizarTabela();
+      }
+    });
+
+    /* ====================== AGENDAMENTO ====================== */
+    const params = new URLSearchParams(window.location.search);
+    const servicoSelecionado = params.get("servico");
+    const campoServico = document.getElementById("campo-servico");
+    const inputServico = document.getElementById("servico");
+    const servicoSelect = document.getElementById("servicoSelect");
+
+    if (servicoSelecionado) {
+      campoServico.style.display = "none";
+      inputServico.style.display = "block";
+      inputServico.value = servicoSelecionado;
+    }
+
+    servicoSelect.addEventListener("change", () => {
+      inputServico.value = servicoSelect.value;
+    });
+
+    const horarios = [];
+    let hora = 8, minuto = 40;
+    while (hora < 20 || (hora === 20 && minuto === 0)) {
+      const h = hora.toString().padStart(2, "0");
+      const m = minuto.toString().padStart(2, "0");
+      horarios.push(`${h}:${m}`);
+      minuto += 30;
+      if (minuto >= 60) {
+        minuto = 0;
+        hora++;
+      }
+    }
+
+    const horarioSelect = document.getElementById("horario");
+    function atualizarHorarios() {
+      const barbeiro = document.getElementById("barbeiro").value;
+      const data = document.getElementById("data").value;
+      horarioSelect.innerHTML = "<option value=''>Selecione um horário</option>";
+      if (!barbeiro || !data) return;
+
+      const agendamentos = JSON.parse(localStorage.getItem("agendamentos")) || [];
+      const ocupados = agendamentos
+        .filter(a => a.barbeiro === barbeiro && a.data === data)
+        .map(a => a.horario);
+
+      horarios.forEach(hora => {
+        const option = document.createElement("option");
+        option.value = hora;
+        option.textContent = hora;
+        if (ocupados.includes(hora)) {
+          option.disabled = true;
+          option.textContent += " (indisponível)";
+        }
+        horarioSelect.appendChild(option);
+      });
+    }
+
+    document.getElementById("barbeiro").addEventListener("change", atualizarHorarios);
+    document.getElementById("data").addEventListener("change", atualizarHorarios);
+
+    const hoje = new Date().toISOString().split("T")[0];
+    document.getElementById("data").setAttribute("min", hoje);
+
+    document.getElementById("form-agendamento").addEventListener("submit", e => {
+      e.preventDefault();
+
+      const nome = document.getElementById("nome").value.trim();
+      const servico = servicoSelecionado ? inputServico.value : servicoSelect.value;
+      const barbeiro = document.getElementById("barbeiro").value;
+      const data = document.getElementById("data").value;
+      const horario = document.getElementById("horario").value;
+
+      if (!nome || !servico || !barbeiro || !data || !horario) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      const agendamentos = JSON.parse(localStorage.getItem("agendamentos")) || [];
+      const ocupado = agendamentos.some(a =>
+        a.barbeiro === barbeiro && a.data === data && a.horario === horario
+      );
+
+      if (ocupado) {
+        alert("Esse horário já foi escolhido para essa data!");
+        atualizarHorarios();
+        return;
+      }
+
+      agendamentos.push({ nome, servico, barbeiro, data, horario });
+      localStorage.setItem("agendamentos", JSON.stringify(agendamentos));
+
+      const confirmacao = document.getElementById("confirmacao");
+      confirmacao.style.display = "block";
+      confirmacao.innerHTML = `
+        <h3>✅ Agendamento Confirmado!</h3>
+        <p><strong>${nome}</strong>, seu horário foi reservado.</p>
+        <p><strong>Serviço:</strong> ${servico}</p>
+        <p><strong>Barbeiro:</strong> ${barbeiro}</p>
+        <p><strong>Data:</strong> ${data.split('-').reverse().join('/')}</p>
+        <p><strong>Horário:</strong> ${horario}</p>
+      `;
+
+      document.getElementById("form-agendamento").reset();
+      atualizarHorarios();
+      atualizarTabela();
+    });
+
+    /* ====================== TABELA DE AGENDAMENTOS ====================== */
+    function atualizarTabela() {
+      const tbody = document.querySelector("#tabelaAgendamentos tbody");
+      tbody.innerHTML = "";
+      const agendamentos = JSON.parse(localStorage.getItem("agendamentos")) || [];
+      agendamentos.forEach(a => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${a.nome}</td>
+          <td>${a.servico}</td>
+          <td>${a.barbeiro}</td>
+          <td>${a.data.split('-').reverse().join('/')}</td>
+          <td>${a.horario}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
